@@ -30,7 +30,8 @@ select Ad, ListeFiyati, ListeFiyati * (1+KdvOrani/100) as KdvDahilFiyat
 from Urun
 
 -- 4) Stok miktarı kritik stoğun altında olan ürünleri bul.
-
+select Ad, StokMiktari, kritikStok
+from Urun where StokMiktari < KritikStok;
 
 -- 5) İskonto oranı 10 ile 15 arasında (ikisi dahil) olan bayileri listele.
 
