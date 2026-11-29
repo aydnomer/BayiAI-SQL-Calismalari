@@ -19,6 +19,15 @@ BEGIN
     RETURN;
 END;
 
+-- Önceki yarım kalmış bir denemeden kalan tahsilatları temizle (cari hareketi olmayanlar)
+DELETE t FROM Tahsilat t
+WHERE t.Aciklama IN (N'Havale', N'Çek', N'Nakit')
+  AND NOT EXISTS (SELECT 1 FROM CariHareket c WHERE c.TahsilatId = t.Id);
+
+-- Bir adım hata verirse hepsi geri alınsın (yarım veri kalmasın)
+SET XACT_ABORT ON;
+BEGIN TRAN;
+
 DECLARE @ayse   INT = (SELECT Id FROM Kullanici WHERE KullaniciAdi = N'ayse');
 DECLARE @zeynep INT = (SELECT Id FROM Kullanici WHERE KullaniciAdi = N'zeynep');
 
@@ -27,8 +36,10 @@ UPDATE Bayi SET Eposta = N'info@yildizgida.example' WHERE BayiKodu = N'B-0001';
 UPDATE Bayi SET Eposta = N'siparis@egetoptan.example' WHERE BayiKodu = N'B-0002';
 
 -- 1) Siparişler (Durum: 1 Beklemede, 2 Onaylandi, 3 SevkEdildi, 4 TeslimEdildi, 5 Iptal)
-INSERT INTO Siparis (SiparisNo, BayiId, KullaniciId, SiparisTarihi, Durum, Aciklama)
-SELECT v.SiparisNo, b.Id, @ayse, v.Tarih, v.Durum, v.Aciklama
+-- Tutar kolonları EF migration'ında varsayılan değersiz; 0 ile başlatıp 3. adımda hesaplıyoruz.
+INSERT INTO Siparis (SiparisNo, BayiId, KullaniciId, SiparisTarihi, Durum, Aciklama,
+                     AraToplam, IskontoTutari, KdvTutari, GenelToplam)
+SELECT v.SiparisNo, b.Id, @ayse, v.Tarih, v.Durum, v.Aciklama, 0, 0, 0, 0
 FROM (VALUES
     (N'SP-0001', N'B-0001', CAST('2026-10-05 10:30' AS DATETIME2), 4, NULL),
     (N'SP-0002', N'B-0002', CAST('2026-10-12 14:15' AS DATETIME2), 4, N'Hafta sonu teslim'),
@@ -113,12 +124,14 @@ JOIN Bayi b       ON b.BayiKodu = v.BayiKodu
 JOIN KasaBanka kb ON kb.Ad = v.KasaAd;
 
 -- 7) Cari hareketler: fatura = BORÇ, tahsilat = ALACAK
-INSERT INTO CariHareket (BayiId, Tarih, IslemTipi, FaturaId, Borc, Aciklama)
-SELECT f.BayiId, f.FaturaTarihi, 1, f.Id, f.GenelToplam, N'Fatura ' + f.FaturaNo
+INSERT INTO CariHareket (BayiId, Tarih, IslemTipi, FaturaId, Borc, Alacak, Aciklama)
+SELECT f.BayiId, f.FaturaTarihi, 1, f.Id, f.GenelToplam, 0, N'Fatura ' + f.FaturaNo
 FROM Fatura f;
 
-INSERT INTO CariHareket (BayiId, Tarih, IslemTipi, TahsilatId, Alacak, Aciklama)
-SELECT t.BayiId, t.Tarih, 2, t.Id, t.Tutar, N'Tahsilat - ' + t.Aciklama
+INSERT INTO CariHareket (BayiId, Tarih, IslemTipi, TahsilatId, Borc, Alacak, Aciklama)
+SELECT t.BayiId, t.Tarih, 2, t.Id, 0, t.Tutar, N'Tahsilat - ' + t.Aciklama
 FROM Tahsilat t;
+
+COMMIT;
 
 PRINT N'Pratik veri yüklendi: 8 sipariş, 16 kalem, 4 fatura, 3 tahsilat.';
