@@ -33,34 +33,90 @@ sum(GenelToplam) as ToplamTutar
 from Siparis
 group by Durum;
 -- 4) Her bayinin (BayiId) iptal hariç toplam sipariş tutarı, büyükten küçüğe.
-
+select BayiId,
+sum(GenelToplam) as Ciro
+from Siparis
+where Durum <> 5
+group by BayiId
+order by Ciro desc;
 
 -- 5) İptal hariç cirosu 20.000 TL'yi geçen bayiler (HAVING).
-
+select BayiId,
+       sum(GenelToplam) as Ciro
+from Siparis
+where Durum <> 5
+group by BayiId
+having sum(GenelToplam) > 20000;
 
 -- 6) Ay ay sipariş sayısı ve ciro (yıl ve ay ayrı kolon).
-
+select year(SiparisTarihi) as Yil,
+       month(SiparisTarihi) as Ay,
+       count(*) as SiparisSayisi,
+       sum(GenelToplam) as Ciro
+from Siparis
+where Durum <> 5
+group by year(SiparisTarihi), month(SiparisTarihi)
+order by Yil, Ay;
 
 -- 7) Ürünleri "Tükendi / Kritik / Yeterli" diye sınıflandır (CASE).
-
+select Ad,
+       StokMiktari,
+       KritikStok,
+       case
+           when StokMiktari = 0 then N'Tükendi'
+           when StokMiktari < KritikStok then N'Kritik'
+           else N'Yeterli'
+       end as StokDurumu
+from Urun;
 
 -- 8) Bayilerin unvanını BÜYÜK harfle, bayi numarasını (B-0004 → 4, sayı) ve telefon alan kodunu göster.
-
+select upper(Unvan) as UnvanBuyuk,
+       cast(right(BayiKodu, 4) as int) as BayiNo,
+       left(Telefon, 4) as AlanKodu
+from Bayi;
 
 -- 9) Her fatura için vadeye kalan gün; vadesi geçenlere "Gecikmiş", diğerlerine "Normal".
-
+select FaturaNo,
+       VadeTarihi,
+       datediff(day, getdate(), VadeTarihi) as KalanGun,
+       case
+           when VadeTarihi < getdate() then N'Gecikmiş'
+           else N'Normal'
+       end as Durum
+from Fatura;
 
 -- 10) Kullanicilar: Rol'e göre kaç kullanıcı var? Rol numarası yerine adını yaz
 --     (1 Admin, 2 Satış, 3 Depo, 4 Muhasebe).
-
+select case Rol
+           when 1 then N'Admin'
+           when 2 then N'Satış'
+           when 3 then N'Depo'
+           when 4 then N'Muhasebe'
+       end as RolAdi,
+       count(*) as KullaniciSayisi
+from Kullanici
+group by Rol;
 
 -- 11) Kullanicilar: KullaniciAdi'nın uzunluğu ve AdSoyad'ın ilk kelimesi (ipucu: LEFT + CHARINDEX).
-
+select KullaniciAdi,
+       len(KullaniciAdi) as Uzunluk,
+       left(AdSoyad, charindex(' ', AdSoyad) - 1) as IlkKelime
+from Kullanici;
 
 -- 12) NumaraSerisi: bir sonraki belge numarasının nasıl görüneceğini SQL ile üret.
 --     Örn. Onek 'FTR', Yil 2026, SonNumara 0, Uzunluk 6 → 'FTR2026000001'
 --     İpucu: CONCAT(Onek, Yil, RIGHT(REPLICATE('0', Uzunluk) + CAST(SonNumara + 1 AS VARCHAR(10)), Uzunluk))
-
+select Kod,
+       concat(Onek,
+              Yil,
+              right(replicate('0', Uzunluk) + cast(SonNumara + 1 as varchar(10)), Uzunluk)
+       ) as SonrakiNumara
+from NumaraSerisi;
 
 -- BONUS) KategoriId'ye göre: ürün sayısı ve stok değeri; sadece stok değeri 50.000'den büyük olanlar.
-
+select KategoriId,
+       count(*) as UrunSayisi,
+       sum(StokMiktari * ListeFiyati) as StokDegeri
+from Urun
+group by KategoriId
+having sum(StokMiktari * ListeFiyati) > 50000;
