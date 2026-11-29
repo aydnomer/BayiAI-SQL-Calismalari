@@ -26,7 +26,8 @@ desc;
 
 
 -- 3) Her ürünün adını, liste fiyatını ve KDV dahil fiyatını KdvDahilFiyat adıyla göster.
-
+select Ad, ListeFiyati, ListeFiyati * (1+KdvOrani/100) as KdvDahilFiyat
+from Urun
 
 -- 4) Stok miktarı kritik stoğun altında olan ürünleri bul.
 
