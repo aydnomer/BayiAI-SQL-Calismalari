@@ -53,7 +53,7 @@ order by SiparisTarihi desc;
 -- 9) Ekim 2026'da verilen siparişler. (BETWEEN tuzağına düşme: >= ve < kullan)
 select SiparisNo, SiparisTarihi 
 from Siparis
-where SiparisTarihi>='2026-10-01' and SiparisTarihi< '2026-11-01';
+where SiparisTarihi between'2026-10-01'and'2026-10-29';
 -- 10) En pahalı 3 ürün.
 select top 3 Ad,ListeFiyati
 from Urun
