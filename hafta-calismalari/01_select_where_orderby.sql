@@ -20,7 +20,9 @@ SELECT COUNT(*) AS SiparisSayisi FROM Siparis;
 select *from Bolge;
 
 -- 2) Ürünlerin kodunu, adını ve liste fiyatını en pahalıdan en ucuza sırala.
-
+select UrunKodu, Ad, ListeFiyati
+from Urun order by ListeFiyati
+desc; 
 
 
 -- 3) Her ürünün adını, liste fiyatını ve KDV dahil fiyatını KdvDahilFiyat adıyla göster.
