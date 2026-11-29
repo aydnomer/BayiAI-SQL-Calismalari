@@ -9,15 +9,29 @@ USE BayiAI;
 GO
 
 -- 1) Kaç ürün var, toplam stok kaç koli, toplam stok değeri (StokMiktari * ListeFiyati)? Tek sorgu.
-
-
+select count(*) as UrunSayisi,
+sum(StokMiktari) as ToplamStok,
+sum(StokMiktari*ListeFiyati) as StokDegeri
+from Urun;
 -- 2) Ürünlerin ortalama (2 haneye yuvarlanmış), en düşük ve en yüksek liste fiyatı.
-
+select round(avg(ListeFiyati),2) as Ortalama,
+min(ListeFiyati) as EnDüşük,
+max(ListeFiyati) as EnYüksek
+From Urun;
 
 -- 3) Durum bazında sipariş sayısı ve toplam tutar; durumu CASE ile adıyla göster
 --    (1 Beklemede, 2 Onaylandı, 3 Sevk Edildi, 4 Teslim Edildi, 5 İptal).
-
-
+select case Durum
+when 1 then N'Beklemede'
+when 2 then N'Onayladı'
+when 3 then N'Sevk Edildi'
+when 4 then N'Teslim Edildi'
+when 5 then N'İptal'
+end as DurumAdi,
+count(*) as SiparisSayisi,
+sum(GenelToplam) as ToplamTutar
+from Siparis
+group by Durum;
 -- 4) Her bayinin (BayiId) iptal hariç toplam sipariş tutarı, büyükten küçüğe.
 
 
