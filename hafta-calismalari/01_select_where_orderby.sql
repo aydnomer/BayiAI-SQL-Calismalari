@@ -5,7 +5,7 @@
    Nasıl: Her sorunun altındaki boşluğa sorguyu kendin yaz, F5 ile dene.
           Bitince dosyayı kaydet ve GitHub'a yükle.
    HATIRLATMA: Tablo/kolon adlarında Türkçe karakter YOK (Urun, StokMiktari).
-               Türkçe metinlerin başına N koy: N'İç Anadolu'
+               Türkçe metinlerin başına N koy: N'İç Anadolu'       
    ===================================================================== */
 USE BayiAI;
 GO
@@ -17,8 +17,10 @@ SELECT COUNT(*) AS SiparisSayisi FROM Siparis;
 
 -- 1) Tüm bölgeleri listele.
 
+select *from Bolge;
 
 -- 2) Ürünlerin kodunu, adını ve liste fiyatını en pahalıdan en ucuza sırala.
+
 
 
 -- 3) Her ürünün adını, liste fiyatını ve KDV dahil fiyatını KdvDahilFiyat adıyla göster.
