@@ -27,7 +27,7 @@ desc;
 
 -- 3) Her ürünün adını, liste fiyatını ve KDV dahil fiyatını KdvDahilFiyat adıyla göster.
 select Ad, ListeFiyati, ListeFiyati * (1+KdvOrani/100) as KdvDahilFiyat
-from Urun
+from Urun;
 
 -- 4) Stok miktarı kritik stoğun altında olan ürünleri bul.
 select Ad, StokMiktari, kritikStok
@@ -53,8 +53,8 @@ order by SiparisTarihi desc;
 -- 9) Ekim 2026'da verilen siparişler. (BETWEEN tuzağına düşme: >= ve < kullan)
 select SiparisNo, SiparisTarihi 
 from Siparis
-where SiparisTarihi between'2026-10-01'and'2026-10-29';
--- 10) En pahalı 3 ürün.
+where SiparisTarihi between'2026-10-01'and'2026-10-31';
+-- 10) En pahalı 3 ürün
 select top 3 Ad,ListeFiyati
 from Urun
 order by ListeFiyati desc;
